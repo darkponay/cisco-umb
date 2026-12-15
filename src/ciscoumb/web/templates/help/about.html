@@ -1,0 +1,30 @@
+<h2>About Page</h2>
+<p>The About page is Cisco UMB's home page, laid out as the home page of Cisco Unified CM Administration: it
+opens after you log in, and from About in the header, Help > About, Navigation > Cisco Unified Messaging Bridge >
+Go, and Cisco Unified Messaging Bridge on the page at the host's address (see
+<a href="{{ help_url }}/login">Login and Sessions</a>).</p>
+
+<h3>What it shows</h3>
+<p>In the blue band, where Cisco Unified CM Administration shows its own facts:</p>
+<dl>
+  <dt>System version</dt>
+  <dd>The version of Cisco UMB that runs.</dd>
+  <dt>Installation</dt>
+  <dd>The operating system Cisco UMB runs on, its Python version and the server's name.</dd>
+  <dt>Last Successful CUCM Read</dt>
+  <dd>How long ago Cisco UMB last read the list of administrators from CUCM (every Administrator Refresh, set on
+    <a href="{{ help_url }}/site-access">Configuration Site Access</a>), where CUCM shows its last backup. "None
+    yet" while the service is starting, or while every read fails (then see cisco-umb check and the log).</dd>
+</dl>
+<p>Under the band, as in Cisco Unified CM Administration: your previous login to Cisco UMB (when, and from
+which address; if you did not log in then, tell another administrator: your password may be known to someone
+else; on your first login, the page says there is no earlier one). Then Cisco UMB's version, what it does,
+and a link to this help.</p>
+<p>The Status box appears only when there is something to tell, for example when CUCM refuses Cisco UMB's
+own password.</p>
+
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="{{ help_url }}/overview">Cisco UMB Administration Overview</a></li>
+  <li><a href="{{ help_url }}/login">Login and Sessions</a></li>
+</ul>

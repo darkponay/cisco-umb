@@ -1,0 +1,663 @@
+/* Cisco UMB config page: the look of CUCM 15's administration pages (theme "VtgBlaf").
+
+   Sizes and colours were measured on CUCM's own pages. The images, cucm/<file>, are
+   CUCM's: cisco-apps fetches them from the publisher's public files, and Apache serves its
+   copy next to this stylesheet (web/theme.py lists them).
+   Under each image the same colours are drawn in CSS, so the pages keep their look
+   when CUCM cannot be reached. No script: the menus open with CSS only. */
+
+* { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  background: #f8f8f8;
+  color: #000;
+  font: 11.2px Verdana, Geneva, sans-serif;
+}
+
+input, select, textarea, button { font-family: Verdana, Geneva, sans-serif; font-size: 11.2px; }
+
+a { color: #0000ee; }
+
+form.inline { display: inline; margin: 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Buttons as CUCM shows them (the browser's own, in Verdana). CUCM's take 2px of
+   border and 1px 6px of padding; here 1px of border and 2px 7px, the same size. */
+button, .cuesbutton {
+  display: inline-block;
+  margin: 0 0 0 3px;
+  padding: 2px 7px;
+  border: 1px solid #767676;
+  border-radius: 3px;
+  background: #efefef;
+  color: #000;
+  font: 11.2px Verdana, Geneva, sans-serif;
+  line-height: normal;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover, .cuesbutton:hover { background: #e5e5e5; border-color: #4f4f4f; }
+button:active, .cuesbutton:active { background: #f5f5f5; border-color: #8d8d8d; }
+
+/* ----- the top: header, menu bar, title bar, toolbar (they stay; the content below scrolls) ----- */
+
+.topnav { position: relative; z-index: 10; background: #f8f8f8; }
+
+/* As CUCM: the page itself does not scroll, the content area under the toolbar does. */
+@media (min-width: 901px) {
+  body.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  body.app .topnav { flex: none; }
+  body.app .content { flex: 1; min-height: 0; overflow: auto; }
+}
+
+.cuesheader { display: flex; height: 54px; }
+
+.hdr-beg {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-right: 20px;
+  background:
+    url("cucm/HeaderBegLTR.gif") 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, #fff, #f3f6f8 25%, #e2e9ee 50%, #d1dde4 75%, #c5d4dd);
+}
+
+.hdr-mid {
+  flex: 1;
+  background:
+    url("cucm/HeaderMidLTR.gif") 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, #c5d4dd, #a7becb 25%, #7c9fb1 50%, #518096 75%, #336a84);
+}
+
+/* Right cell: the Navigation row (25px, as CUCM's) and the user row, centred together. */
+.hdr-end {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  color: #fff;
+  font-size: 10.67px;
+  background:
+    url("cucm/HeaderEndLTR.gif") 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, #336a84, #2f6681);
+}
+
+.hdr-logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 20px;
+  background: url("cucm/ciscoLogo12pxMargin.gif") no-repeat;
+}
+
+/* CUCM: the title centred in the top 33px, the subtitle just below. */
+.hdr-titles {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  color: #2f6681;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.hdr-title { font-size: 17.33px; line-height: 33px; }
+.hdr-subtitle { font-size: 10.67px; line-height: 13px; }
+
+.hdr-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 0 4px 4px;
+  white-space: nowrap;
+}
+
+.hdr-link {
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hdr-link:hover { background: none; text-decoration: underline; }
+
+.hdr-jump { display: inline-flex; align-items: center; margin: 0; }
+.hdr-jump label { margin: 0 4px 0 8px; }
+.hdr-jump select { height: 17px; padding: 0; font-size: 10.67px; }
+.hdr-jump button { margin: 0 0 0 3px; font-size: 12px; }
+
+/* 1px lower than the centred block gives, as CUCM's user row. */
+.hdr-user { position: relative; top: 1px; display: flex; align-items: center; font-size: 11.2px; white-space: nowrap; }
+.hdr-user b { padding: 0 12px; }
+.hdr-user .hdr-link { font-size: 11.2px; }
+
+/* Menu bar and its menus (CUCM's "udm" menus, opened by hover or keyboard focus). */
+
+.menubar {
+  position: relative;
+  z-index: 20;
+  border-top: 1px solid #666;
+  background: #d4d0c8;
+  font: 11.2px Arial, Helvetica, sans-serif;
+}
+
+.udm, .udm ul { margin: 0; padding: 0; list-style: none; }
+.udm { display: flex; flex-wrap: wrap; }
+.udm > li { position: relative; }
+
+.udm > li > .navbutton {
+  position: relative;
+  display: block;
+  cursor: default;
+  user-select: none; /* as in CUCM: a menu title is not text to select */
+  padding: 5px 21px 5px 7px;
+  border: 1px solid #d4d0c8;
+  color: #000;
+  line-height: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* A menu opens while the mouse is over it, as in CUCM, or while the keyboard (Tab) is in it:
+   :focus-visible, not :focus-within, so a mouse click cannot leave a menu open. */
+.udm > li:hover > .navbutton, .udm > li:has(:focus-visible) > .navbutton { border-color: #666 #666 #fff #666; }
+.udm > li > .navbutton:focus { outline: none; }
+
+.udm-arrow {
+  position: absolute;
+  top: 9px;
+  right: 7px;
+  width: 7px;
+  height: 6px;
+  background: url("cucm/down-arrow.gif") no-repeat;
+}
+
+.udm ul {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 21;
+  display: none;
+  min-width: 20em;
+  padding: 1px;
+  border: 1px solid #666;
+  background: #f8f8f8 url("cucm/menuItemBg.gif") repeat-y;
+  box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.3);
+}
+
+.udm > li:hover > ul, .udm > li:has(:focus-visible) > ul { display: block; }
+/* A long list (up to 50 additional directories) scrolls inside its menu. */
+.udm ul { max-height: calc(100vh - 90px); overflow-y: auto; }
+
+.udm ul a {
+  display: block;
+  padding: 5px 8px 5px 30px;
+  border: 1px solid transparent;
+  color: #000;
+  line-height: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.udm ul a:hover, .udm ul a:focus { background: #b6bdd2; border-color: #0a246a; outline: none; }
+.udm-sep { margin: 3px 2px 3px 28px; border-top: 1px solid #909090; border-bottom: 1px solid #fff; }
+
+/* Title bar: the page's name, and its "Related Links" on the right. */
+
+.titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 29px;
+  padding: 6px 0 0 5px;
+  border-top: 1px solid #666;
+  background: #6b7485;
+  color: #fff;
+  font-weight: bold;
+}
+
+.titlebar h2 { margin: 0; font-size: 11.76px; font-weight: bold; }
+
+/* "Related Links" as on CUCM's configuration pages (its padding makes the bar 35px high). */
+.jumpmenu { display: flex; align-items: center; gap: 4px; margin: 0; padding: 4px 6px; font-size: 11.76px; }
+.jumpmenu select { font-size: 11.76px; font-weight: normal; }
+.jumpmenu button { margin: 0; font-size: 11.76px; font-weight: normal; }
+
+/* Toolbar: CUCM's grey gradient with 24-pixel icons. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 39px;
+  padding-left: 2px;
+  border-top: 1px solid #858a91;
+  background:
+    url("cucm/toolbarGradient.gif") 0 0 repeat-x,
+    linear-gradient(#f8f8f8, #e2e1e1 25%, #d9d9d9 50%, #d2d3d2 75%, #cececd 38px, #cececd);
+  font: 11.2px Arial, Helvetica, sans-serif;
+}
+
+.tb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin: 1px 0;
+  padding: 0 9px 0 6px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #000;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tb-item:hover { border-color: #fff #858a91 #858a91 #fff; background: none; }
+.tb-item:active { border-color: #858a91 #fff #fff #858a91; background: none; }
+
+/* ----- content ----- */
+
+.content { padding: 1px 1px 16px; }
+.content:focus { outline: none; }
+
+fieldset {
+  min-width: 0;
+  margin: 10px 2px 0;
+  padding: 6px;
+  border: 1px solid #000;
+}
+
+legend { padding: 0 2px; font-weight: bold; }
+
+.status-lines { border-collapse: separate; border-spacing: 2px; }
+.status-lines td { padding: 1px; vertical-align: middle; }
+.status-icon { width: 26px; }
+
+.fs-text { margin: 4px 0; }
+.note { color: #000; }
+
+/* CUCM's icons. */
+
+.ci24, .ci20 { display: inline-block; flex: none; vertical-align: middle; background: no-repeat center; }
+.ci24 { width: 24px; height: 24px; }
+.ci20 { width: 20px; height: 20px; } /* only for 20px images (directory_number.gif): a 24px one would be cut */
+.ci-info, .ci-ok { background-image: url("cucm/Information24.gif"); }
+.ci-warning { background-image: url("cucm/Warning24.gif"); }
+.ci-error { background-image: url("cucm/Stop24.gif"); }
+.ci-save { background-image: url("cucm/Save24.gif"); }
+.ci-rowdelete { background-image: url("cucm/RowDelete24.gif"); }
+.ci-delete { background-image: url("cucm/Delete24.gif"); }
+.ci-new { background-image: url("cucm/New24.gif"); }
+.ci-about { background-image: url("cucm/About24.gif"); }
+/* Toolbar actions CUCM's theme has no icon of their own for: its own images reused (Next: Back's
+   arrow turned forward; Test Connection: its information icon), Refresh drawn in the header's blue. */
+.ci-next { background-image: url("cucm/Back24.gif"); transform: scaleX(-1); }
+.ci-test { background-image: url("cucm/Information24.gif"); }
+.ci-refresh {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18.5 12a6.5 6.5 0 1 1-1.9-4.6' fill='none' stroke='%232f6681' stroke-width='2.4'/%3E%3Cpath d='M19.5 3.5v6.5H13z' fill='%232f6681'/%3E%3C/svg%3E");
+}
+
+.ci-required {
+  display: inline-block;
+  width: 8px;
+  height: 11px;
+  vertical-align: top;
+  background: url("cucm/required.gif") no-repeat;
+}
+
+.sort-asc, .sort-desc {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  background: url("cucm/SortAscending16.gif") no-repeat;
+}
+.sort-desc { transform: scaleY(-1); }  /* CUCM's arrow, turned over */
+
+/* ----- Find and List ----- */
+
+.findlist { margin: 13px 0 0; }
+.cfg-main .findlist { margin: 10px 2px 0; }
+
+.tabletitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid #858a91;
+  background: #c5cddf;
+  font-weight: bold;
+}
+
+.tt-title, .tt-item { padding: 0 8px; }
+.tt-item { margin-left: 10px; font-style: italic; }
+/* "Rows per Page", on the right of the title row: its "Go" sends the search row's form (no script). */
+.tt-rows { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 0 4px; font-weight: normal; }
+.tt-rows select, .tt-rows button { margin: 0; font-size: 11.2px; }
+
+.filterarea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 2px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #858a91;
+  border-top: 0;
+  background: #f8f8f8;
+}
+
+.filterarea label { margin-right: 3px; }
+.filterarea button, .filterarea .cuesbutton { margin: 0 0 0 2px; }
+
+/* Pages of a long Find and List, under the grid. */
+.pager { display: flex; align-items: center; padding: 6px 4px; }
+.pager .cuesbutton { margin: 0 4px 0 0; }
+.pager-text { padding: 0 8px 0 4px; }
+
+.scroll { overflow-x: auto; }
+
+table.grid {
+  width: 100%;
+  border: 1px solid #858a91;
+  border-top: 0;
+  border-spacing: 0;
+  background: #f8f8f8;
+}
+
+table.grid th {
+  height: 24px;
+  padding: 2px;
+  border-right: 1px solid #f8f8f8;
+  border-bottom: 1px solid #f8f8f8;
+  background: #dbdbdb;
+  font-size: 9.6px;
+  font-weight: normal;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+table.grid th.sorted { font-weight: bold; }
+/* A header sorts its list (web/findlist.py): a link, drawn as the header's own text. */
+table.grid th a { color: #000; text-decoration: none; }
+table.grid th a:hover, table.grid th a:focus { text-decoration: underline; }
+table.grid th.check { width: 24px; }
+
+/* CUCM's cells have no side padding (its lists start with a check box column). */
+table.grid td { height: 23px; padding: 2px 0; vertical-align: middle; }
+table.grid td:first-child:not(.check) { padding-left: 4px; }
+table.grid td.check { text-align: center; }
+table.grid .row-even td { background: #ebebeb; }
+table.grid .row-odd td { background: #f8f8f8; }
+
+table.grid .noresult td {
+  padding: 4px;
+  background: #dbdbdb;
+  font-size: 9.6px;
+  text-align: center;
+}
+
+fieldset table.grid.grid-boxed { border-top: 1px solid #858a91; }
+
+/* ----- configuration page (as CUCM's Phone Configuration) ----- */
+
+/* CUCM's two columns are table cells with 2px of padding around the fieldsets. */
+.cfg { display: flex; align-items: flex-start; }
+.cfg-main { flex: 1; min-width: 0; padding: 2px; }
+.cfg-main > fieldset:first-child { margin-top: 10px; }
+
+.facts { border-collapse: separate; border-spacing: 2px; }
+.facts th { padding: 1px; font-weight: bold; text-align: left; vertical-align: top; white-space: nowrap; }
+.facts td { padding: 1px; vertical-align: top; }
+.facts .ci20, .facts .ci24 { margin-right: 2px; }
+
+table.form { border-collapse: separate; border-spacing: 2px; }
+table.form td { padding: 1px; vertical-align: middle; }
+table.form td:first-child { width: 1%; white-space: nowrap; }
+table.form input[type="text"], table.form input[type="password"] { max-width: 100%; }
+table.form select { max-width: 100%; }
+
+.buttonbar {
+  margin: 10px 2px 0;
+  padding: 6px;
+  border: 0;
+  border-top: 1px solid #336666;
+}
+
+.buttonbar button, .buttonbar .cuesbutton { margin: 0 4px 0 3px; }
+/* CUCM: the About icon 1px, the star and the text 7px below the top of a 28px row. */
+.required-note { display: flex; align-items: flex-start; height: 28px; margin-top: 19px; padding-left: 3px; }
+.required-note .ci24 { margin: 1px 8px 0 0; }
+.required-note .ci-required, .required-note .req-text { margin-top: 7px; }
+.required-note .req-text { line-height: 11px; }
+
+/* ----- login page (as CUCM's) ----- */
+
+.login-content { padding: 10px 6px 16px; }
+
+.loginband {
+  display: grid;
+  grid-template-columns: 1fr auto 150px;
+  grid-template-rows: auto 26px;
+  background: #2f6681;
+  color: #fff;
+}
+
+.band-product {
+  align-self: center;
+  padding: 0 0 13px 18px;
+  font-size: 21.33px;
+  font-weight: bold;
+}
+
+.band-fields {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  row-gap: 3px;
+  padding: 18px 18px 18px 64px;
+}
+
+.band-fields input { width: 160px; }
+.band-buttons { justify-self: end; margin-top: 3px; }
+
+.login-button {
+  margin: 0 0 0 6px;
+  padding: 1px 6px;
+  border: 1px solid;
+  border-color: #9ecece #003333 #003333 #9ecece;
+  border-radius: 0;
+  background: #2f6681;
+  color: #fff;
+}
+
+.login-button:hover { background: #2f6681; border-color: #9ecece #003333 #003333 #9ecece; }
+.login-button:active { border-color: #003333 #9ecece #9ecece #003333; }
+
+.band-picture {
+  min-height: 150px;
+  background: url("cucm/masthead.jpg") 0 0 / 150px 150px no-repeat;
+}
+
+.band-stripe-a { grid-column: 1 / 3; background: #6d94a7; }
+.band-stripe-b { background: #c1d0d9; }
+
+.login-text { padding-top: 14px; }
+.login-text p { margin: 0 0 13px; }
+
+/* ----- narrower screens: the same parts, stacked ----- */
+
+/* Header in two rows below the width its three cells need; the whole page scrolls. */
+@media (max-width: 900px) {
+  .cuesheader { flex-wrap: wrap; height: auto; }
+  .hdr-beg { flex: 1 1 100%; min-width: 0; min-height: 54px; padding: 5px 8px 5px 0; }
+  .hdr-logo { margin: 0 12px; }
+  .hdr-titles { min-width: 0; white-space: normal; }
+  .hdr-mid { display: none; }
+  .hdr-end { flex: 1 1 100%; align-items: flex-start; gap: 6px; padding: 6px 4px; }
+  .hdr-nav, .hdr-user { white-space: normal; }
+}
+
+/* Configuration page: Association above the settings when both do not fit side by side. */
+@media (max-width: 1100px) {
+  .cfg { flex-direction: column; align-items: stretch; }
+  table.form { width: 100%; }
+  table.form td:first-child { width: 35%; padding-right: 8px; white-space: normal; }
+  table.form input[type="text"], table.form input[type="password"], table.form select { width: 100%; }
+  table.form input[type="file"] { max-width: 100%; }
+}
+
+@media (max-width: 760px) {
+  .loginband { grid-template-columns: 1fr; grid-template-rows: auto auto 12px; }
+  .band-product { padding: 14px 18px 0; }
+  .band-fields { padding: 12px 18px 18px; }
+  .band-picture { display: none; }
+  .band-stripe-a { grid-column: 1; }
+  .band-stripe-b { display: none; }
+}
+
+/* The lines a “Manual Entries” text must correct, under the text. */
+ul.problems { margin: 2px 0; padding-left: 18px; color: #c00; }
+textarea { font-family: inherit; font-size: inherit; }
+ul.notes { margin: 2px 0; padding-left: 18px; }
+
+/* ----- settings pages and the setup wizard ----- */
+
+/* A pasted certificate and its fingerprints: fixed-width, as CUCM's OS Administration shows them. */
+textarea.pem { font-family: Consolas, monospace; font-size: 11px; max-width: 100%; }
+td.fingerprint { font-family: Consolas, monospace; font-size: 11px; word-break: break-all; }
+label.revert { margin-left: 6px; white-space: nowrap; }
+/* The wizard's steps, above its page. */
+p.steps { margin: 8px 4px; }
+
+/* ----- the inactivity box (base.html, static/idle.js) ----- */
+
+/* CUCM 15's “Your Session is about to expire.” box, as its admin-menu.css draws it: centred,
+   500px wide, scaled up from nothing in 200ms when the script adds "active". Hidden (not only
+   scaled down) until then, so neither a keyboard nor a screen reader meets it: visible at once
+   when it opens (“Continue” takes the focus), hidden once it has shrunk when it closes. */
+.timeoutWarningDialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 500px;
+  max-width: 80%;
+  border: 2px solid black;
+  background: white;
+  z-index: 10;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 200ms ease-in-out, visibility 0s linear 200ms;
+  visibility: hidden;
+}
+.timeoutWarningDialog.active {
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 200ms ease-in-out, visibility 0s;
+  visibility: visible;
+}
+.timeoutWarningDialog .header {
+  padding: 10px 15px;
+  border-bottom: 1px solid black;
+  background: rgb(107, 116, 133);
+  color: white;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 1.25em;
+  font-weight: bold;
+}
+.timeoutWarningDialog .body { padding: 10px 15px; }
+.timeoutWarningDialog .body p { margin: 0 0 10px; }
+.timeoutWarningDialog .body p.buttons { margin: 0; }
+
+/* ----- the header's home link and skip link; the About page (about.html) ----- */
+
+/* The logo and the title, as CUCM's: not links. */
+.hdr-home { display: flex; align-items: center; align-self: stretch; }
+
+/* The About page as CUCM 15's home page (showHome.do), measured at 1280px: a blank line (13px),
+   the band (150px: the facts in the middle of it, 18px from the left; 97px of nothing; the
+   masthead picture), the stripes (26px), the previous login right under them, 14px, then the
+   notice: lines of 13px, a blank line between paragraphs. */
+.homeband {
+  display: grid;
+  grid-template-columns: 1fr 97px 150px;
+  grid-template-rows: minmax(150px, auto) 26px;  /* taller only when its text wraps, as CUCM's table row */
+  margin-top: 13px;
+  background: #2f6681;
+  color: #fff;
+}
+.home-facts { align-self: center; padding-left: 18px; }
+.home-product { margin-bottom: 13px; font-size: 21.33px; font-weight: bold; line-height: 25px; }
+.home-fact { font-size: 12px; font-weight: bold; line-height: 15px; }
+.home-fact + .home-fact { margin-top: 15px; }
+.home-login { line-height: 13px; }
+.home-notice { padding: 14px 0; line-height: 13px; }
+.home-notice p { margin: 0; }
+.home-notice p + p { margin-top: 13px; }
+
+/* Phone width: the band's text alone, then one stripe (after the rules above, which it overrides). */
+@media (max-width: 760px) {
+  .homeband { grid-template-columns: 1fr; grid-template-rows: auto 12px; }
+  .home-facts { padding: 14px 18px; }
+  .home-gap { display: none; }
+}
+
+/* ----- the online help's window (help.html, web/onlinehelp.py), as CUCM's ----- */
+
+body.help { margin: 0; background: #fff; }
+.help-header {
+  display: flex;
+  align-items: center;
+  height: 54px;
+  background: linear-gradient(90deg, #fff, #f3f6f8 25%, #e2e9ee 50%, #d1dde4 75%, #c5d4dd);
+  border-bottom: 1px solid #666;
+}
+.help-header h1 { margin: 0; color: #2f6681; font-size: 17.33px; }
+.help-body { display: flex; align-items: flex-start; }
+.help-toc {
+  flex: none;
+  width: 290px;
+  min-height: calc(100vh - 55px);
+  padding: 8px 10px 16px;
+  border-right: 1px solid #c0c0c0;
+  background: #f8f8f8;
+}
+.help-toc ul { margin: 0; padding-left: 14px; list-style: none; }
+.help-toc > ul { padding-left: 0; }
+.help-toc li { margin: 4px 0; }
+.help-toc-title { margin: 0 0 8px; font-weight: bold; }
+.help-toc-section { font-weight: bold; }
+.help-toc a[aria-current="page"] { color: #000; font-weight: bold; text-decoration: none; }
+.help-topic { flex: 1; min-width: 0; max-width: 62em; padding: 4px 24px 24px; line-height: 1.45; }
+.help-topic h2 { margin: 10px 0 10px; color: #2f6681; font-size: 17px; }
+.help-topic h3 { margin: 18px 0 6px; font-size: 13px; }
+.help-topic table { border-collapse: collapse; margin: 6px 0 10px; }
+.help-topic th, .help-topic td { padding: 3px 6px; border: 1px solid #c0c0c0; text-align: left; vertical-align: top; }
+.help-topic th { background: #ebebeb; }
+.help-topic dt { margin-top: 6px; font-weight: bold; }
+.help-topic dd { margin-left: 18px; }
+
+@media (max-width: 760px) {
+  .help-body { flex-direction: column; align-items: stretch; }
+  .help-toc { width: auto; min-height: 0; border-right: 0; border-bottom: 1px solid #c0c0c0; }
+  .help-topic { padding: 4px 10px 20px; }
+}

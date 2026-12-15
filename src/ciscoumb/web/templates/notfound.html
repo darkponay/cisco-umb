@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block related %}
+<form method="get" action="{{ base }}/go" class="jumpmenu">
+  <label for="related">Related Links:</label>
+  <select id="related" name="to">
+    <option value="{{ list_target }}" selected>Back To Find/List</option>
+  </select>
+  <button type="submit">Go</button>
+</form>
+{% endblock %}
+{% block status %}
+{% with status_kind = "error", status_text = missing %}{% include "_status.html" %}{% endwith %}
+{% endblock %}
+{% block content %}
+{#- `link`: (path, text), where to do what the message asks (e.g. add a Stalwart server). -#}
+{%- if link is defined and link %}
+<p><a href="{{ base }}{{ link[0] }}">{{ link[1] }}</a></p>
+{%- endif %}
+{% endblock %}

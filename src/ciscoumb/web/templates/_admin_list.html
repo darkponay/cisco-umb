@@ -1,0 +1,39 @@
+{#- Who could log in to the config page with the groups and accounts typed, as just read in CUCM
+    (the setup wizard, “CUCM Settings”, “Configuration Site Access”). -#}
+<div class="findlist">
+  <div class="tabletitle">
+    <span class="tt-title">Accounts That Will Be Able to Log In to the Configuration Site</span>
+    <span class="tt-item">({{ admins|length }})</span>
+  </div>
+  <div class="scroll">
+  <table class="grid">
+    <thead>
+      <tr>
+        <th class="sorted">User ID<span class="sort-asc"></span></th>
+        <th>Name</th>
+        <th>Account Type</th>
+        <th>Administrator Through</th>
+        <th>Password Checked By</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in admins %}
+      <tr class="{{ loop.cycle('row-even', 'row-odd') }}">
+        <td>{{ a.userid }}</td>
+        <td>{% if a.kind is application %}{% else %}{{ a.display_name }}{% endif %}</td>
+        <td>{% if a.kind is application %}Application User{% else %}End User{% endif %}</td>
+        <td>{{ (a.groups|list + (["administrator accounts"] if a.named else []))|join(", ") }}</td>
+        <td>{{ a.check }}</td>
+      </tr>
+      {% else %}
+      <tr class="noresult">
+        <td colspan="5">No account: nobody could log in.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{%- for note in notes %}
+<p class="note"><span class="ci24 ci-warning"></span> {{ note }}</p>
+{%- endfor %}

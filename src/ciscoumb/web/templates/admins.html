@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{#- Who may log in, as Cisco UMB last read it from CUCM. Read-only: CUCM's access control groups decide. -#}
+{% block status %}
+{% if read_at is none %}
+{% with status_kind = "warning", status_text = "The list of administrators has not been read in CUCM yet." %}{% include "_status.html" %}{% endwith %}
+{% else %}
+{% with flash = flash + [("info", plural("{n} administrator, list read in CUCM on {when}", "{n} administrators, list read in CUCM on {when}", listed).format(n=listed, when=read_at|when))] + notes %}{% include "_status.html" %}{% endwith %}
+{% endif %}
+{% endblock %}
+{% block content %}
+{% import "_findlist.html" as fl with context %}
+<div class="findlist">
+  {{ fl.title("Administrator", listing) }}
+  {{ fl.search(listing, "Find Administrator where", fields, ops) }}
+  <div class="scroll">
+  <table class="grid">
+    <thead>
+      <tr>
+        {{ fl.th(listing, "userid", "User ID") }}
+        {{ fl.th(listing, "name", "Name") }}
+        {{ fl.th(listing, "kind", "Account Type") }}
+        {{ fl.th(listing, "groups", "Administrator Through") }}
+        {{ fl.th(listing, "check", "Password Checked By") }}
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in admins %}
+      <tr class="{{ loop.cycle('row-even', 'row-odd') }}">
+        <td>{{ a.userid }}{% if a.key == api_user %} <span class="note">(also Cisco UMB's account in CUCM)</span>{% endif %}</td>
+        <td>{% if a.kind is application %}{% else %}{{ a.display_name }}{% endif %}</td>
+        <td>{% if a.kind is application %}Application User{% else %}End User{% endif %}</td>
+        <td>{{ (a.groups|list + (["web.admin_users"] if a.named else []))|join(", ") }}</td>
+        <td>{{ a.check }}</td>
+      </tr>
+      {% else %}
+      <tr class="noresult">
+        <td colspan="5">{% if listing.searched and listing.total %}No administrator matches the search.{% else %}No administrator: nobody can log in.{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {{ fl.pager(listing) }}
+</div>
+<fieldset>
+  <legend>Where This List Comes From</legend>
+  <table class="facts" role="presentation">
+    <tr><td>CUCM Access Control Groups</td><td>{{ groups|join(", ") or "none" }} <span class="note">(web.admin_groups, System > Configuration Site Access)</span></td></tr>
+    <tr><td>Named Accounts</td><td>{{ users|join(", ") or "none" }} <span class="note">(web.admin_users, System > Configuration Site Access)</span></td></tr>
+    <tr><td>Read Again</td><td>every {{ refresh }} seconds with Cisco UMB's AXL account</td></tr>
+  </table>
+  <p class="note">To add or remove an administrator, change their groups in Cisco Unified CM Administration (User Management > User Settings > Access Control Group). A removed account loses access to Cisco UMB at the next read.</p>
+</fieldset>
+{% endblock %}

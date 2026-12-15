@@ -1,0 +1,31 @@
+<h2>Configuration Site Access</h2>
+<p>System > Configuration Site Access sets who may log in to Cisco UMB Administration and how the pages show
+times. The page works as every settings page (Save, Value, Restart Cisco UMB to Apply): see
+<a href="{{ help_url }}/cucm-settings">CUCM Settings</a>.</p>
+
+<h3>Fields</h3>
+<dl>
+  <dt>Administration Groups</dt>
+  <dd>The CUCM access control groups whose members (application users or active end users) administer
+    Cisco UMB, one per line ("Standard CCM Super Users" by default).</dd>
+  <dt>Administrator Accounts</dt>
+  <dd>CUCM accounts that administer Cisco UMB whatever their groups, one per line.</dd>
+  <dt>Login Domain</dt>
+  <dd>Added to a user ID typed without "@" on the login page: "dupont" for dupont@example.net. Empty: users type
+    their full CUCM user ID.</dd>
+  <dt>Time Zone</dt>
+  <dd>The time zone of the times shown on these pages, for example Europe/Paris. Empty: the server's.</dd>
+  <dt>Administrator Refresh (seconds)</dt>
+  <dd>The interval between two readings of the administrator list in CUCM (30 to 300 seconds, 60 by
+    default). Someone removed from the groups in CUCM loses access within this time.</dd>
+</dl>
+
+<h3>Save</h3>
+<p>A change of the groups or accounts is read in CUCM before it is saved: it is refused if nobody could log in
+any more, and you are warned if your own account would no longer be an administrator.</p>
+
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="{{ help_url }}/administrators">Administrators</a></li>
+  <li><a href="{{ help_url }}/login">Login and Sessions</a></li>
+</ul>

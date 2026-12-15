@@ -1,0 +1,64 @@
+<h2>CUCM Settings</h2>
+<p>System > CUCM Settings sets how Cisco UMB connects to CUCM: the publisher, Cisco UMB's own AXL account and
+its password, with which Cisco UMB reads who is an administrator.</p>
+
+<h3>How the settings pages work</h3>
+<p>The settings pages (CUCM Settings, <a href="{{ help_url }}/site-access">Configuration Site Access</a>) work the
+same way:</p>
+<ul>
+  <li>Under each field, "Value:" says where the value in use comes from: <b>database</b> (set on these pages)
+    or <b>default</b> (Cisco UMB's own).</li>
+  <li>Save writes only the fields you changed, after checking them as Cisco UMB checks its configuration when
+    it starts. A value that cannot work is not saved, and the page says why. If another administrator saved
+    the page meanwhile, nothing is saved and the page shows their values.</li>
+  <li>Saved settings apply when Cisco UMB restarts: the page lists the Settings to Apply, and Restart Cisco UMB
+    to Apply restarts the service. The restart closes every session, yours included; email to voicemail waits
+    a few seconds (Stalwart tries again later), and a notification missed meanwhile is caught by the next
+    listing.</li>
+  <li>Revert to the Default Value, next to a field, removes its database value at the next Save: the field
+    then has its default.</li>
+  <li>Only the technical settings (the database's path, where Cisco UMB listens, this site's own address) are
+    in <code>/etc/cisco-umb/config.toml</code>; every other setting is set on these pages.</li>
+</ul>
+
+<h3>Fields</h3>
+<dl>
+  <dt>CUCM Publisher (required)</dt>
+  <dd>The publisher's name (FQDN), as written in its Tomcat certificate, or its IP address, without https://,
+    port or path. Cisco UMB sends its AXL requests there (port 8443).</dd>
+  <dt>Cisco UMB AXL Account (required)</dt>
+  <dd>Cisco UMB's CUCM application user, used for AXL to read who is an administrator (for example
+    cisco-umb-api).</dd>
+  <dt>AXL Account Password</dt>
+  <dd>That account's password. Leave the field empty to keep the saved one; a new password is tested in CUCM
+    before it is saved, and it is never shown again. For another publisher or account, type it again.</dd>
+  <dt>AXL Version (required)</dt>
+  <dd>The AXL schema version: CUCM's (15.0 for CUCM 15) or an older one.</dd>
+  <dt>CUCM Certificate</dt>
+  <dd>CUCM's Tomcat certificate, or the authority that signed it, in PEM format. Empty: the system's
+    authorities. Use the Certificate Presented by CUCM reads the certificate the publisher presents on port
+    8443, without trusting it, and puts it in the field: compare its SHA-256 fingerprint with the one in Cisco
+    Unified OS Administration (Security > Certificate Management, "tomcat" certificate) before you
+    save.</dd>
+</dl>
+
+<h3>Buttons</h3>
+<dl>
+  <dt>Save</dt>
+  <dd>A change of the publisher, the account, the password, the AXL version or the certificate is tested in CUCM
+    first (AXL and the list of administrators): nothing is saved if it does not work, or if you would no longer
+    be an administrator with it.</dd>
+  <dt>Test Connection</dt>
+  <dd>Runs the same test with the values on the page, and saves nothing.</dd>
+</dl>
+
+<h3>When CUCM refuses Cisco UMB's password</h3>
+<p>If Cisco UMB's account is locked or its password changed in CUCM, Cisco UMB stops reading CUCM, says on every
+page when it will try again, and tries once every 35 minutes, longer than CUCM's lockout. After a password
+change, save the new password here, then restart Cisco UMB.</p>
+
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="{{ help_url }}/site-access">Configuration Site Access</a></li>
+  <li><a href="{{ help_url }}/administrators">Administrators</a></li>
+</ul>

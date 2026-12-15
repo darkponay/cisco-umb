@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+{#- The online help's window ("HelpSystem"), as CUCM's: its title band, the table of contents by menu on
+    the left, the topic on the right (web/onlinehelp.py). No menu bar, no inactivity box: it is a
+    window beside the pages. A topic is a template, help/<topic>.html. -#}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} - Cisco UMB Administration Online Help</title>
+<link rel="stylesheet" href="{{ css }}">
+<link rel="icon" href="{{ base }}/static/cucm/favicon.ico">
+</head>
+<body class="help">
+<header class="help-header">
+  <span class="hdr-logo" role="img" aria-label="Cisco"></span>
+  <h1>Cisco UMB Administration Online Help</h1>
+</header>
+<div class="help-body">
+  <nav class="help-toc" aria-label="Contents">
+    <p class="help-toc-title"><a href="{{ help_url }}/"{% if topic is none and not missing %} aria-current="page"{% endif %}>Contents</a></p>
+    <ul>
+      {%- for section_title, topics in sections %}
+      <li>
+        {%- if topics|length == 1 and topics[0][1] == section_title %}
+        <a href="{{ help_url }}/{{ topics[0][0] }}"{% if topics[0][0] == topic %} aria-current="page"{% endif %}>{{ section_title }}</a>
+        {%- else %}
+        <span class="help-toc-section">{{ section_title }}</span>
+        <ul>
+          {%- for id, topic_title in topics %}
+          <li><a href="{{ help_url }}/{{ id }}"{% if id == topic %} aria-current="page"{% endif %}>{{ topic_title }}</a></li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  <main class="help-topic" id="topic">
+    {%- if missing %}
+    <h2>Topic Not Found</h2>
+    <p>This help topic does not exist. Choose a topic in the contents.</p>
+    {%- elif content %}
+    {% include content %}
+    {%- else %}
+    <h2>Contents</h2>
+    {%- for section_title, topics in sections %}
+    <h3>{{ section_title }}</h3>
+    <ul>
+      {%- for id, topic_title in topics %}
+      <li><a href="{{ help_url }}/{{ id }}">{{ topic_title }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
+    {%- endif %}
+  </main>
+</div>
+</body>
+</html>

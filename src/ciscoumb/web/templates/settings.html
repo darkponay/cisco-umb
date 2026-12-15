@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% import "_fields.html" as fx %}
+{#- A settings page (System > CUCM Settings, Configuration Site Access; web/settings.py): each
+    setting with its value and where it comes from (“database” or “default”). A page's password
+    (page.password) is write-only: the page says when and by whom it was set, never what it is, and
+    a form refused for another field does not keep it. -#}
+{% block related %}
+<form method="get" action="{{ base }}/go" class="jumpmenu">
+  <label for="related">Related Links:</label>
+  <select id="related" name="to">
+    {%- for name, other in pages.items() if other.name != page.name %}
+    <option value="settings_{{ name }}"{% if loop.first %} selected{% endif %}>{{ other.title }}</option>
+    {%- endfor %}
+    <option value="admins">Administrators</option>
+  </select>
+  <button type="submit">Go</button>
+</form>
+{% endblock %}
+{% block toolbar %}
+<button type="submit" form="pageform" name="action" value="save" class="tb-item"><span class="ci24 ci-save"></span>Save</button>
+{%- if page.password %}
+<button type="submit" form="pageform" name="action" value="test" class="tb-item"><span class="ci24 ci-test"></span>Test Connection</button>
+{%- endif %}
+{% endblock %}
+{% block status %}
+{% if error %}
+{% with flash = flash + [("warning" if confirm_lockout else "error", error)] %}{% include "_status.html" %}{% endwith %}
+{% else %}
+{% include "_status.html" %}
+{% endif %}
+{% endblock %}
+{% block content %}
+<form method="post" action="{{ base }}{{ page.path }}/save" id="pageform" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <input type="hidden" name="form" value="{{ form_token }}">
+  {#- The settings as the page was shown: a save over another admin's newer ones is refused. #}
+  <input type="hidden" name="digest" value="{{ digest }}">
+  {%- if confirm_lockout %}
+  {#- The admin was warned that they would lose access, and saves anyway. #}
+  <input type="hidden" name="confirm_lockout" value="1">
+  {%- endif %}
+  {#- The default button (Enter in a field): “Save”. #}
+  <button type="submit" name="action" value="save" class="visually-hidden" tabindex="-1" aria-hidden="true">Save</button>
+</form>
+
+{%- if pending %}
+<fieldset>
+  <legend>Settings to Apply</legend>
+  <form method="post" action="{{ base }}/settings/restart" class="inline">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="hidden" name="form" value="{{ form_token }}">
+    <input type="hidden" name="back" value="{{ page.path }}">
+    <p><span class="ci24 ci-warning"></span> Saved, not yet applied: {{ pending|join(", ") }}. Cisco UMB applies them when it restarts.</p>
+    <button type="submit" class="formbutton">Restart Cisco UMB to Apply</button>
+  </form>
+  <p class="note">The restart closes every session: each administrator, you included, will have to log in again. Email to voicemail waits a few seconds (Stalwart tries again later), and a notification missed meanwhile is caught by the next listing.</p>
+</fieldset>
+{%- endif %}
+
+<fieldset>
+  <legend>{{ page.legend }}</legend>
+  <table class="form" role="presentation">
+    {%- for row in rows %}
+    {%- set f = row.field %}
+    <tr><td>{{ fx.label(f) }}</td><td>{{ fx.input(f, row.text, autofocus=loop.first) }}</td></tr>
+    {{ fx.problem(errors.get(f.key)) }}
+    <tr><td></td><td class="note origin">Value: <b>{{ row.origin }}</b>
+      {%- if row.origin == "database" and row.info %} (set {{ row.info[0]|when }}{% if row.info[1] %} by {{ row.info[1] }}{% endif %}){% endif %}
+      {%- if row.running is not none %}; in use until the restart: {{ fx.shown(f, row.running) }}{% endif %}
+      {%- if row.origin == "database" %}
+      <label class="revert"><input type="checkbox" name="revert" value="{{ f.key }}" form="pageform"{% if row.revert %} checked{% endif %}>
+        Revert to the Default Value</label>
+        {%- if row.default_text is not none %} (the default: {{ fx.shown(f, row.default_text) }}){% endif %}
+      {%- endif %}</td></tr>
+    <tr><td></td><td class="note">{{ f.note }}</td></tr>
+    {%- if page.password and f.key.endswith(".api_user") %}
+    {#- The page's password, under its account. #}
+    <tr>
+      <td><label for="password">{{ page.password_label }}</label></td>
+      {#- Write-only: never a value, and no saved password filled in by the browser. #}
+      <td><input id="password" name="password" type="password" maxlength="200" size="30" autocomplete="new-password"
+                 autocapitalize="none" spellcheck="false" form="pageform"></td>
+    </tr>
+    {%- if errors.get("password") %}
+    {{ fx.problem(errors.get("password")) }}
+    {%- elif typed %}
+    {{ fx.problem(typed_note) }}
+    {%- endif %}
+    <tr><td></td><td class="note origin">Password:
+      {% if password_origin == "database" and password_info %}<b>set in the database</b> on {{ password_info[0]|when }}{% if password_info[1] %} by {{ password_info[1] }}{% endif %}
+      {%- else %}<b>not set</b>{% endif %}.
+      Leave the field empty to keep it; a new password is tested in {{ page.server }} before being saved in the database (readable by Cisco UMB only), and is never shown.</td></tr>
+    {%- endif %}
+    {%- if f.key == page.cert_key %}
+    <tr><td></td><td><button type="submit" form="pageform" name="action" value="fetch" class="cuesbutton">Use the Certificate Presented by {{ page.server }}</button></td></tr>
+    <tr><td></td><td class="note">Cisco UMB reads the certificate {{ page.server }} presents on port {{ page.cert_port }}, without trusting it, and puts it in the field: compare its SHA-256 fingerprint with the one in Cisco Unified OS Administration > Security > Certificate Management (“tomcat” certificate) before saving.</td></tr>
+    {%- endif %}
+    {%- endfor %}
+  </table>
+  {%- if chain %}
+  {% include "_cert_list.html" %}
+  {%- endif %}
+  {%- if connection_note %}
+  <p class="note">{{ connection_note }}</p>
+  {%- elif page.name == "access" %}
+  <p class="note">A change of the administration groups or accounts is read in CUCM before being saved: it is refused if nobody could log in any more. See also <a href="{{ base }}/admins">Administrators</a>
+    (the list in use).</p>
+  {%- endif %}
+</fieldset>
+{%- if admins is not none %}
+{% include "_admin_list.html" %}
+{%- endif %}
+
+<fieldset class="buttonbar">
+  <button type="submit" form="pageform" name="action" value="save" class="formbutton">Save</button>
+  {%- if page.password %}
+  <button type="submit" form="pageform" name="action" value="test" class="formbutton">Test Connection</button>
+  {%- endif %}
+  {#- Only on a page with a required field (“Configuration Site Access” has none). #}
+  {%- if rows|map(attribute="field")|selectattr("required")|list %}
+  <div class="required-note">
+    <span class="ci24 ci-about"></span><span class="ci-required"></span><span class="req-text">- indicates required item.</span>
+  </div>
+  {%- endif %}
+</fieldset>
+{% endblock %}

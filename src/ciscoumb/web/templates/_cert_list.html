@@ -1,0 +1,29 @@
+{#- The certificates a server presented (CUCM's on port 8443), read WITHOUT trusting them (web/certs.py):
+    the admin compares the FIRST one's fingerprint with Cisco Unified OS Administration > Security >
+    Certificate Management; only that one is put in the certificate field. The others are shown for
+    information. `cert_host`: the host they were read from. -#}
+<div class="findlist">
+  <div class="tabletitle">
+    <span class="tt-title">Certificates Presented by {{ cert_host }} (Not Yet Trusted)</span>
+    <span class="tt-item">({{ chain|length }})</span>
+  </div>
+  <div class="scroll">
+  <table class="grid">
+    <thead>
+      <tr><th>Subject</th><th>Issuer</th><th>Valid From</th><th>Valid To</th><th>SHA-256 Fingerprint</th></tr>
+    </thead>
+    <tbody>
+      {% for c in chain %}
+      <tr class="{{ loop.cycle('row-even', 'row-odd') }}">
+        <td>{% if loop.first %}<b>To Compare</b> (the server's own certificate, the only one trusted): {% else %}<span class="note">For information, not trusted:</span> {% endif %}{{ c.subject }}{% if c.ca %} <span class="note">(certificate authority)</span>{% endif %}
+          {%- if c.names %}<div class="note">Names: {{ c.names|join(", ") }}</div>{% endif %}</td>
+        <td>{% if c.self_signed %}itself (self-signed){% else %}{{ c.issuer }}{% endif %}</td>
+        <td>{{ c.not_before|when }}</td>
+        <td>{{ c.not_after|when }}{% if c.expired %} <span class="ci24 ci-warning"></span> expired{% endif %}</td>
+        <td class="fingerprint">{{ c.sha256 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+{#- CUCM's "Status" box: the messages of the last action, else the page's own status line. -#}
+<fieldset class="status">
+  <legend>Status</legend>
+  <table class="status-lines" role="presentation">
+    {% for kind, text in flash %}
+    <tr><td class="status-icon"><span class="ci24 ci-{{ kind }}"></span></td><td>{{ text }}</td></tr>
+    {% else %}
+    <tr><td class="status-icon"><span class="ci24 ci-{{ status_kind|default("info") }}"></span></td><td>{{ status_text|default("Status: Ready") }}</td></tr>
+    {% endfor %}
+  </table>
+</fieldset>

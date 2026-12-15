@@ -1,0 +1,36 @@
+# Cisco UMB: the bootstrap file, /etc/cisco-umb/config.toml (or CISCO_UMB_CONFIG / --config).
+#
+# It holds only what Cisco UMB needs before its database and its config page exist: where
+# the database is, where the service listens, and the config page's own address.
+# deploy/install.sh writes it for this host from config.example.toml, and never overwrites
+# it afterwards. Edit it by hand only to change the config page's address or where Cisco UMB
+# listens (then: systemctl restart cisco-umb). A setting of the config page written here
+# is ignored ("cisco-umb check" and "cisco-umb settings" name it): set it on the page.
+#
+# Every other setting is set on the config page and kept in the database: System > CUCM
+# Settings, System > Unity Connection Settings, System > Single Inbox Settings, System >
+# Configuration Site Access, and the Unified Messaging services and accounts (Unified
+# Messaging menu). The first time, with the setup wizard, opened by a one-time code: run
+# "cisco-umb setup-code" as the cisco-umb user (the installer does). No password and no
+# secret file: the config page keeps the passwords and keys in the database too, readable
+# by the cisco-umb user only. "cisco-umb settings" lists every setting and where it comes from.
+
+[database]
+# An absolute path. The database also keeps the passwords and keys set on the config page
+# (CUCM's, Unity Connection's, the Stalwart API keys and hook tokens): Cisco UMB makes it
+# readable by its own user only (0600); keep its backups as private.
+path = "/var/lib/cisco-umb/cisco-umb.db"
+
+[web]
+# The service listens on a Unix socket that only Apache can open (recommended on a shared
+# host: no other local program can pretend to be Apache).
+listen_socket = "/run/cisco-umb/http.sock"
+# Or, if listen_socket is empty, on this TCP address:
+listen_host = "127.0.0.1"
+listen_port = 8086
+# TCP only: these addresses may tell the service the real client IP (X-Forwarded-For).
+trusted_proxies = ["127.0.0.1", "::1"]
+# The config page (HTTPS only: admins type their password there). Every form's origin is
+# checked against it, the setup wizard's first. Apache sends these pages to the service's
+# /ui/ path (see deploy/apache/cisco-umb-ssl.conf).
+admin_base_url = "https://svc.example.net/umb"

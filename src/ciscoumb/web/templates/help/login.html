@@ -1,0 +1,54 @@
+<h2>Login and Sessions</h2>
+<p>Only Cisco UMB's administrators log in to these pages, with the account they use on Cisco Unified CM
+Administration. Cisco UMB never checks a password itself: it sends it to CUCM, once, and only for an
+account that is in the list of administrators (see <a href="{{ help_url }}/administrators">Administrators</a>).</p>
+<p>Cisco UMB's address opens these pages: the login page, or the About page when you are logged in. The
+host's own address opens a page laid out as the one a CUCM server shows at its own address, Installed
+Applications, which lists the applications of this host: there too, Cisco Unified Messaging Bridge opens these
+pages.</p>
+
+<h3>Login page</h3>
+<dl>
+  <dt>Username</dt>
+  <dd>Your CUCM user ID. When a login domain is set (System > Configuration Site Access, Login Domain), an
+    LDAP user may type the part before "@" only.</dd>
+  <dt>Password</dt>
+  <dd>Your CUCM password. For an application user (for example axluser), CUCM checks it through AXL; for an
+    end user synchronized from LDAP, through User Data Services, which needs the role "Standard CCM End
+    Users". The password is neither stored nor logged.</dd>
+  <dt>Login / Reset</dt>
+  <dd>Login sends the form; Reset empties it.</dd>
+</dl>
+<p>A wrong password, an account that is not an administrator and a missing role all get the same answer,
+so the page does not tell who is an administrator. After a successful login, the
+<a href="{{ help_url }}/about">About Page</a> opens.</p>
+
+<h3>Failed logins</h3>
+<p>CUCM locks an account after 5 failures in 30 minutes. So that Cisco UMB alone can never lock it, after {{ user_failures }}
+refused {{ plural("password", "passwords", user_failures) }} for an account ({{ api_user_failures }} for Cisco UMB's own CUCM account) or {{ ip_failures }} from one client address,
+Cisco UMB stops trying until 30 minutes have passed without a failure. The failures CUCM saw are kept
+across a restart of Cisco UMB. If CUCM requires a password change, make it first in Cisco Unified CM
+Administration.</p>
+
+<h3>Sessions</h3>
+<ul>
+  <li>A session ends after 30 minutes without a request, after 8 hours in all, at Logout, or when Cisco UMB
+    restarts.</li>
+  <li>As in CUCM, a box appears 5 minutes before the end of an idle session: "Your Session is about to
+    expire." Continue keeps the session (unlike CUCM's, it really extends it); Sign Out logs out. Without an
+    answer, the page goes to the login page, which says the session has expired.</li>
+  <li>An administrator removed from the administration groups in CUCM loses access at the next click after
+    Cisco UMB reads the list again. While the list of administrators cannot be read from CUCM for 15
+    minutes, nobody can log in.</li>
+</ul>
+
+<h3>When nobody can log in</h3>
+<p>For example after the password of Cisco UMB's AXL account changed in CUCM: on the server, run
+<code>sudo -u cisco-umb cisco-umb setup-code</code>, then open the setup from the login page with the code
+it gives.</p>
+
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="{{ help_url }}/administrators">Administrators</a></li>
+  <li><a href="{{ help_url }}/site-access">Configuration Site Access</a></li>
+</ul>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cisco Unified Messaging Bridge</title>
+<link rel="stylesheet" href="{{ css }}">
+<link rel="icon" href="{{ base }}/static/cucm/favicon.ico">
+</head>
+<body class="login-page">
+{% include "_header.html" %}
+<main id="navskip" class="content login-content" tabindex="-1">
+  {#- CUCM's login band: product name, the fields, the picture, then two stripes. -#}
+  <form method="post" action="{{ base }}/login" autocomplete="on">
+    <div class="loginband">
+      <div class="band-product">Cisco Unified Messaging Bridge</div>
+      <div class="band-fields">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ username }}" required maxlength="200" size="20"
+               autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required maxlength="200" size="20"
+               autocomplete="current-password">
+        <div class="band-buttons">
+          <button type="submit" class="login-button">Login</button>
+          <button type="reset" class="login-button">Reset</button>
+        </div>
+      </div>
+      <div class="band-picture"></div>
+      <div class="band-stripe-a"></div>
+      <div class="band-stripe-b"></div>
+    </div>
+  </form>
+  {% if error %}
+  {% with flash = [("error", error)] %}{% include "_status.html" %}{% endwith %}
+  {% elif notice %}
+  {% with flash = [("warning", notice)] %}{% include "_status.html" %}{% endwith %}
+  {% endif %}
+  <div class="login-text">
+    <p>{% if login_domain %}Log in with your CUCM administration account, the same as for Cisco Unified CM Administration (for an LDAP user: the username alone, or username@{{ login_domain }}).
+      {%- else %}Log in with your CUCM administration account, the same as for Cisco Unified CM Administration.{% endif %}</p>
+    <p>The password is checked only once, by Cisco Unified Communications Manager; it is neither saved nor kept here.</p>
+    <p>After {{ user_failures }} refused {{ plural("password", "passwords", user_failures) }}, Cisco UMB stops trying this account for 30 minutes, so that CUCM does not lock it (CUCM locks an account after 5 failures in 30 minutes). If CUCM requires a password change, make it first in Cisco Unified CM Administration.</p>
+    {#- Recovery: the setup wizard, opened by a code only someone on the server can get. #}
+    <p>Nobody can log in any more (for example after the password of Cisco UMB's AXL account was changed)? Open
+      <a href="{{ base }}/setup">the setup</a> with a code given on the server by “sudo -u cisco-umb cisco-umb setup-code”.</p>
+  </div>
+</main>
+</body>
+</html>

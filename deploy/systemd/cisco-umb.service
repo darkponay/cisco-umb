@@ -1,0 +1,51 @@
+[Unit]
+Description=Cisco UMB (Single Inbox for Cisco Unity Connection with Stalwart mail servers)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=cisco-umb
+Group=cisco-umb
+ExecStart=/opt/cisco-umb/venv/bin/cisco-umb --config /etc/cisco-umb/config.toml serve
+Restart=on-failure
+RestartSec=5
+# A restart asked for by the config page (settings saved there) exits with 75: started again.
+RestartForceExitStatus=75
+UMask=0027
+# A hook in progress may finish (uvicorn waits 25 s; Stalwart waits 120 s, then retries the message).
+TimeoutStopSec=30
+
+# /run/cisco-umb: the Unix socket Apache connects to (web.listen_socket).
+# Only the cisco-umb group (which www-data joins) can reach it.
+RuntimeDirectory=cisco-umb
+RuntimeDirectoryMode=0750
+# /var/lib/cisco-umb: the database (database.path).
+StateDirectory=cisco-umb
+StateDirectoryMode=0700
+# Passwords and keys are set on the config page and kept in the database (0600): no secret file.
+
+# The host may be small (512 MB and 1 vCPU, say) and shared with Cisco PDM and Cisco PRC: Cisco UMB
+# yields first.
+MemoryHigh=192M
+MemoryMax=256M
+TasksMax=64
+CPUWeight=50
+OOMScoreAdjust=300
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

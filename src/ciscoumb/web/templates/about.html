@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{#- “About”, the page after login: CUCM 15's home page (showHome.do), its parts and sizes measured on
+    it. Its title bar, empty; its band (#2f6681, 150px, the masthead picture on the right, then two
+    stripes): the product, its version, its installation, its last successful reads; under the band
+    the admin's previous login; then the notice and the links, in plain text. Cisco UMB's own facts
+    in CUCM's places. The Status box only for a message (e.g. CUCM refusing Cisco UMB's password). -#}
+{% block titlebar %}<div class="titlebar"></div>{% endblock %}
+{% block status %}{% if flash %}{% include "_status.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="homeband">
+  <div class="home-facts">
+    <div class="home-product">Cisco Unified Messaging Bridge</div>
+    <div class="home-fact">System version: {{ version }}</div>
+    <div class="home-fact">Installation: {{ system }}, Python {{ python }}, server {{ host }}</div>
+    <div class="home-fact">
+      {%- if cucm_age is none and cucm_failing %}Last Successful CUCM Read: none yet (the reads fail: see “cisco-umb check” and the log)
+      {%- elif cucm_age is none %}Last Successful CUCM Read: none yet (the service is starting)
+      {%- else %}Last Successful CUCM Read: {{ cucm_age }}{% endif %}</div>
+  </div>
+  <div class="home-gap"></div>
+  <div class="band-picture"></div>
+  <div class="band-stripe-a"></div>
+  <div class="band-stripe-b"></div>
+</div>
+<div class="home-login">
+  {%- if previous_login %}User {{ session.userid }} last logged in to Cisco UMB on {{ previous_login[0]|long_when }}, from {{ previous_login[1] }} using HTTPS
+  {%- else %}User {{ session.userid }} has no earlier login to Cisco UMB on record.{% endif %}</div>
+<div class="home-notice">
+  <p>Cisco UMB {{ version }}<br>Not a Cisco product.</p>
+  <p>Cisco UMB delivers the voice messages of Cisco Unity Connection to the users' Stalwart mailboxes (Single Inbox), and sends the WAV files they email to voicemail as voice messages. It reads CUCM with its own AXL account (the administrators) and checks administrators' passwords through CUCM; it reads Unity Connection with its service account, and each Stalwart server with its API key.</p>
+  <p>The Cisco images on these pages come from the CUCM publisher's own theme files.</p>
+  {%- set help = "For information about Cisco UMB please see its {link}.".split("{link}") %}
+  <p>{{ help[0] }}<a href="{{ base }}/help/" target="HelpSystem">Online Help</a>{{ help[1] }}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{#- “Restart Cisco UMB to Apply”: Cisco UMB stops, systemd starts it again with the saved settings.
+    Sessions live in memory: everyone logs in again. No menu: the session is over. -#}
+{% block menubar %}{% endblock %}
+{% block status %}
+{% with flash = [("ok", "Cisco UMB is restarting to apply the saved settings (asked {when}).".format(when=at|when))] %}{% include "_status.html" %}{% endwith %}
+{% endblock %}
+{% block content %}
+<fieldset>
+  <legend>Restarting</legend>
+  <p>Every session is closed, yours too: in a few seconds, <a href="{{ base }}/login">log in again</a>
+    with your CUCM account.</p>
+  <p class="note">If the login page does not answer after a minute, see the service's log on the server (journalctl -u cisco-umb).</p>
+</fieldset>
+{% endblock %}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<link rel="stylesheet" href="{{ css }}">
+<link rel="icon" href="{{ base }}/static/cucm/favicon.ico">
+{%- if session and session_left %}
+{#- The inactivity box's script (CUCM's “Your Session is about to expire.”): the pages' only
+    script, allowed by the CSP at this exact address. Without scripts, the page still goes to the
+    login page once the session has ended (a little after: loading the login page with a session
+    still alive would count as activity). #}
+<script src="{{ idle_js }}" defer></script>
+<noscript><meta http-equiv="refresh" content="{{ [session_left.idle_left, session_left.max_left]|min + 2 }};url={{ base }}/login?expired=1"></noscript>
+{%- endif %}
+</head>
+<body class="app">
+{#- Header, menu bar, title bar and toolbar stay at the top; only the content below them scrolls, as in CUCM. -#}
+<div class="topnav">
+{% include "_header.html" %}
+{#- Menu titles only open their menu (hover, keyboard focus or a tap), as in CUCM: they are not links.
+    As CUCM's: System first, Help last; each item is a noun that opens its Find and List page, where
+    “Add New” is. The setup wizard has none (nobody is logged in). -#}
+{% block menubar %}
+<nav class="menubar" aria-label="Menu">
+  <ul class="udm">
+    <li>
+      <span class="navbutton" tabindex="0" aria-haspopup="true">System<span class="udm-arrow"></span></span>
+      <ul>
+        <li><a href="{{ base }}/admins">Administrators</a></li>
+        {#- Every setting of Cisco UMB, set from these pages (web/settings.py); they apply at a restart. -#}
+        <li><a href="{{ base }}/settings/cucm">CUCM Settings</a></li>
+        <li><a href="{{ base }}/settings/access">Configuration Site Access</a></li>
+      </ul>
+    </li>
+    {#- CUCM's Help menu: the online help opens in its own window ("HelpSystem"), “This Page” at the
+        page's own topic (help_topic, web/onlinehelp.py); “About” is the home page. -#}
+    <li>
+      <span class="navbutton" tabindex="0" aria-haspopup="true">Help<span class="udm-arrow"></span></span>
+      <ul>
+        <li><a href="{{ base }}/help/" target="HelpSystem">Contents</a></li>
+        <li><a href="{{ base }}/help/{{ help_topic or "" }}" target="HelpSystem" class="help-this-page">This Page</a></li>
+        <li><a href="{{ base }}/about">About</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+{% endblock %}
+{% block titlebar %}
+<div class="titlebar">
+  <h2>{{ title }}</h2>
+  {% block related %}{% endblock %}
+</div>
+{% endblock %}
+{#- As in CUCM, no toolbar at all on a page without toolbar items (e.g. Find and List Cisco Unified CMs). -#}
+{% if self.toolbar()|trim %}<div class="toolbar">{% block toolbar %}{% endblock %}</div>{% endif %}
+</div>
+<main id="navskip" class="content" tabindex="-1">
+{% block status %}{% include "_status.html" %}{% endblock %}
+{% block content %}{% endblock %}
+</main>
+{%- if session and session_left %}
+{#- CUCM's inactivity box, its markup and texts: hidden until static/idle.js opens it, WARNING_SECONDS
+    before the session ends (the seconds left as the server counted them for this page). “Continue”
+    extends the session (CUCM's sends nothing); “Sign Out” is the header's Logout. #}
+<div class="timeoutWarningDialog" id="timeoutWarningDialog" role="alertdialog"
+     aria-labelledby="timeoutWarningTitle" aria-describedby="timeoutWarningText"
+     data-idle-left="{{ session_left.idle_left }}" data-max-left="{{ session_left.max_left }}"
+     data-warning="{{ warning_seconds }}" data-session="{{ base }}/session"
+     data-keepalive="{{ base }}/session/keepalive" data-login="{{ base }}/login"
+     data-expired="{{ base }}/login?expired=1">
+  <div class="header" id="timeoutWarningTitle">Your Session is about to expire.</div>
+  <div class="body">
+    <p id="timeoutWarningText">For your security, this session is about to end due to inactivity. If you want to extend your session, please click the Continue button. If you click the Sign Out button or do not respond, your session will automatically close.</p>
+    <p class="buttons">
+      <button type="button" id="timeoutContinue">Continue</button>
+      <button type="button" id="timeoutSignOut">Sign Out</button>
+    </p>
+  </div>
+</div>
+{%- endif %}
+</body>
+</html>

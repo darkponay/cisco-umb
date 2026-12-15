@@ -1,0 +1,56 @@
+<h2>Cisco UMB Administration Overview</h2>
+<p>Cisco UMB gives the users of Cisco Unity Connection a Single Inbox in their Stalwart mailboxes: each voice
+message arrives there as an email, with its recording attached, and reading or deleting it on one side does the
+same on the other, so the phone's message waiting lamp follows. A user can also send a voice message by email: a
+WAV file emailed to the voicemail address (email to voicemail).</p>
+
+<h3>What it synchronizes</h3>
+<dl>
+  <dt>Unified Messaging Service</dt>
+  <dd>A Stalwart mail server, as Unity Connection calls the Exchange servers it synchronizes with: its address,
+    and the API key of its voicemail account, which sends the voice message emails.</dd>
+  <dt>Unified Messaging Account</dt>
+  <dd>A Unity Connection user's link to one service: the mailbox (its email address) where their voice messages
+    arrive, and whether Single Inbox is on for them. A user has at most one.</dd>
+</dl>
+
+<h3>How a mailbox follows Unity Connection</h3>
+<p>Cisco UMB lists each user's Unity Connection inbox at regular intervals, and sooner when Unity Connection
+notifies it of a new message (CUNI). A new voice message becomes an email in the user's mailbox (a secure message
+arrives without its recording, as with Exchange); an email marked read, deleted or restored in the mailbox is
+marked read, deleted or restored in Unity Connection, and the other way round. A message counts as deleted only
+when it is missing from several listings in a row.</p>
+
+<h3>What Cisco UMB reads</h3>
+<ul>
+  <li><b>CUCM</b>, with Cisco UMB's own application user (AXL): the members of the administration groups. CUCM
+    also checks the administrators' passwords. The connection is set on
+    <a href="{{ help_url }}/cucm-settings">CUCM Settings</a>.</li>
+  <li><b>Unity Connection</b>, with Cisco UMB's service account: the users, their voice messages and the mailbox
+    stores.</li>
+  <li><b>Stalwart</b> mail servers, each with the API key of its voicemail account: the users' mailboxes.</li>
+</ul>
+<p>Stalwart hands over the emails sent to voicemail (its MTA hook), and Unity Connection tells Cisco UMB of new
+messages (CUNI), at the server's plain HTTP address under /umb/; these pages are HTTPS only.</p>
+
+<h3>How the pages work</h3>
+<p>The pages copy the look of Cisco Unified CM Administration:</p>
+<ul>
+  <li>The <b>header</b> shows the user logged in, About and Logout, the Navigation menu (which also leads to
+    Cisco Unified CM Administration) and Skip to Content.</li>
+  <li>The <b>menu bar</b>: System and Help.</li>
+  <li>The <b>title bar</b> holds the page's title and its Related Links; the <b>toolbar</b> below it holds the
+    page's actions (Save, Test Connection…), repeated at the bottom of long pages.</li>
+  <li>The <b>Status</b> box tells what the last action did, or "Status: Ready".</li>
+  <li>A <b>Find and List</b> page lists records 50 per page, with a search row: a field, a condition (begins
+    with, contains, ends with, is exactly, is empty, is not empty) and a text, then Find.</li>
+</ul>
+<p>Every administrator manages every Unified Messaging service and account, and every setting. Who is an
+administrator is decided in CUCM: see <a href="{{ help_url }}/administrators">Administrators</a>. Times are shown in
+the time zone set on <a href="{{ help_url }}/site-access">Configuration Site Access</a>.</p>
+
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="{{ help_url }}/login">Login and Sessions</a></li>
+  <li><a href="{{ help_url }}/about">About Page</a></li>
+</ul>

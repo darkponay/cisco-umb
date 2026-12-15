@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% import "_fields.html" as fx %}
+{#- The setup wizard (web/setup.py): a page per step, without the menu (nobody is logged in yet).
+    A password is never put back in a page: one typed is kept server side, for the account and the
+    address it was typed for only. -#}
+{% block menubar %}{% endblock %}
+{% block status %}
+{% set extra = [] %}
+{% if notice %}{% set extra = extra + [("warning", notice)] %}{% endif %}
+{% if ok %}{% set extra = extra + [("ok", ok)] %}{% endif %}
+{% if error %}{% set extra = extra + [("error", error)] %}{% endif %}
+{% with flash = flash + extra %}{% include "_status.html" %}{% endwith %}
+{% endblock %}
+{% block content %}
+{%- macro hidden() %}
+  <input type="hidden" name="csrf" value="{{ setup.csrf }}">
+  <input type="hidden" name="form" value="{{ form_token }}">
+{%- endmacro %}
+{#- Who logs in after the setup: the chosen groups and accounts. #}
+{%- macro chosen() %}
+  {%- set groups = access["web.admin_groups"]|join(", ") or "none" %}
+  {%- if access["web.admin_users"] %}with a CUCM account of the chosen groups ({{ groups }}, or {{ access["web.admin_users"]|join(", ") }}).
+  {%- else %}with a CUCM account of the chosen groups ({{ groups }}).{% endif %}
+{%- endmacro %}
+{%- macro quit() %}
+  {%- if setup %}<button type="submit" form="quitform" class="formbutton">Quit Setup</button>{% endif %}
+{%- endmacro %}
+{%- macro row(key, autofocus=false) %}
+    {%- set f = fields[key] %}
+    <tr><td>{{ fx.label(f) }}</td><td>{{ fx.input(f, as_text(key, values[key]), autofocus=autofocus) }}</td></tr>
+    {{ fx.problem(errors.get(key)) }}
+    <tr><td></td><td class="note">{{ f.note }}</td></tr>
+{%- endmacro %}
+
+{%- if step != "done" %}
+<p class="steps">
+  {%- for name, label in steps %}{% if not loop.first %} > {% endif %}
+  {%- if name == step %}<b>{{ loop.index }}. {{ label }}</b>{% else %}{{ loop.index }}. {{ label }}{% endif %}
+  {%- endfor %}
+</p>
+{%- endif %}
+{%- if setup %}
+<form method="post" action="{{ base }}/setup/quit" id="quitform">{{ hidden() }}</form>
+{%- endif %}
+
+{%- if step == "code" %}
+<form method="post" action="{{ base }}/setup" autocomplete="off">
+  <fieldset>
+    <legend>Setup Code</legend>
+    <table class="form" role="presentation">
+      <tr>
+        <td><label for="code">Code</label><span class="ci-required" title="required"></span></td>
+        {#- Never a value: a code typed is not shown again. #}
+        <td><input id="code" name="code" type="text" size="24" maxlength="64" required autofocus autocomplete="off"
+                   autocapitalize="none" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx"></td>
+      </tr>
+      <tr><td></td><td class="note">The code shown when Cisco UMB was installed, or by this command on the server:
+        <b>sudo -u cisco-umb cisco-umb setup-code</b>. It works for one hour, until the end of the setup; only the last code printed works. After {{ code_failures }} wrong codes from one address, wait 30 minutes.</td></tr>
+    </table>
+  </fieldset>
+  <fieldset class="buttonbar">
+    <button type="submit" class="formbutton">Next</button>
+  </fieldset>
+</form>
+{%- if setup_mode %}
+<p>Cisco UMB is not linked to CUCM yet: nobody can log in to the configuration site. This setup sets the connection to CUCM (tested) and who administers Cisco UMB (read from CUCM); everything is saved at the end, then Cisco UMB restarts.</p>
+{%- else %}
+<p>Cisco UMB is already installed. With a code, this setup sets it again when nobody can log in any more (for example after the password of its AXL account was changed in CUCM); it starts from the current settings. Otherwise,
+  <a href="{{ base }}/login">log in</a>: the settings are in the System menu.</p>
+{%- endif %}
+
+{%- elif step == "cucm" %}
+<form method="post" action="{{ base }}/setup/cucm" id="pageform" autocomplete="off">
+  {{ hidden() }}
+  {#- The default button (Enter in a field): “Next”, not the certificate's. #}
+  <button type="submit" name="action" value="next" class="visually-hidden" tabindex="-1" aria-hidden="true">Next</button>
+</form>
+<fieldset>
+  <legend>CUCM Connection</legend>
+  <table class="form" role="presentation">
+    {{ row("cucm.publisher", autofocus=true) }}
+    {{ row("cucm.api_user") }}
+    <tr>
+      <td><label for="password">Password</label>{% if not kept and not stored %}<span class="ci-required" title="required"></span>{% endif %}</td>
+      {#- Write-only: never a value, and no saved password filled in by the browser. #}
+      <td><input id="password" name="password" type="password" maxlength="200" size="30" autocomplete="new-password"
+                 autocapitalize="none" spellcheck="false" form="pageform"></td>
+    </tr>
+    {%- if errors.get("password") %}
+    {{ fx.problem(errors.get("password")) }}
+    {%- elif typed %}
+    {{ fx.problem("The password typed was not kept (it is never shown again): type it again.") }}
+    {%- endif %}
+    <tr><td></td><td class="note">
+      {%- if kept %}The password typed earlier for this account and this publisher is kept until the end of the setup (it is never shown again): leave the field empty to use it.
+      {% elif stored == "database" %}A password is already set in the database for this account and this publisher: leave the field empty to keep it.
+      {% endif %}The password of Cisco UMB's AXL account in CUCM. Cisco UMB keeps it in its database (readable by Cisco UMB only) and never shows it. After {{ api_failures }} refusals in 30 minutes, Cisco UMB stops trying it for 30 minutes, so that CUCM does not lock the account.</td></tr>
+    {{ row("cucm.axl_version") }}
+  </table>
+</fieldset>
+<fieldset>
+  <legend>Certificate</legend>
+  <table class="form" role="presentation">
+    {{ row("cucm.ca_pem") }}
+    <tr><td></td><td><button type="submit" form="pageform" name="action" value="fetch" class="cuesbutton">Use the Certificate Presented by CUCM</button></td></tr>
+    <tr><td></td><td class="note">Cisco UMB reads the certificate CUCM presents on port 8443, without trusting it, and puts it in the field: compare its SHA-256 fingerprint with the one in Cisco Unified OS Administration > Security > Certificate Management (“tomcat” certificate) before going on.</td></tr>
+  </table>
+  {%- if chain %}
+  {% include "_cert_list.html" %}
+  {%- endif %}
+</fieldset>
+{%- if tested and not error %}
+<p class="note">{% if version %}Connection tested (CUCM {{ version }}).{% else %}Connection tested.{% endif %}</p>
+{%- endif %}
+<fieldset class="buttonbar">
+  <button type="submit" form="pageform" name="action" value="test" class="formbutton">Test Connection</button>
+  {{- "" }}<button type="submit" form="pageform" name="action" value="next" class="formbutton">Next</button>
+  {{- quit() }}
+  <div class="required-note">
+    <span class="ci24 ci-about"></span><span class="ci-required"></span><span class="req-text">- indicates required item.</span>
+  </div>
+</fieldset>
+
+{%- elif step == "admins" %}
+<form method="post" action="{{ base }}/setup/admins" id="pageform" autocomplete="off">
+  {{ hidden() }}
+  <button type="submit" name="action" value="next" class="visually-hidden" tabindex="-1" aria-hidden="true">Next</button>
+</form>
+<fieldset>
+  <legend>Cisco UMB Administrators</legend>
+  <table class="form" role="presentation">
+    {{ row("web.admin_groups", autofocus=true) }}
+    {{ row("web.admin_users") }}
+  </table>
+  <p class="note">CUCM decides: Cisco UMB reads the members of these groups with its AXL account, and each one logs in with their CUCM account (password checked by CUCM). “Read from CUCM” shows who will be able to log in.</p>
+</fieldset>
+{%- if listed %}
+{% include "_admin_list.html" %}
+{%- endif %}
+<fieldset class="buttonbar">
+  <a href="{{ base }}/setup/cucm" class="cuesbutton">Back</a>
+  {{- "" }}<button type="submit" form="pageform" name="action" value="read" class="formbutton">Read from CUCM</button>
+  {{- "" }}<button type="submit" form="pageform" name="action" value="next" class="formbutton">Next</button>
+  {{- quit() }}
+</fieldset>
+
+{%- elif step == "finish" %}
+<form method="post" action="{{ base }}/setup/finish" id="pageform">
+  {{ hidden() }}
+</form>
+<fieldset>
+  <legend>Summary</legend>
+  <table class="facts" role="presentation">
+    <tr><th>CUCM Publisher:</th><td><b>{{ cucm["cucm.publisher"] }}</b>{% if version %} (CUCM {{ version }}){% endif %}</td></tr>
+    <tr><th>AXL Account:</th><td>{{ cucm["cucm.api_user"] }}</td></tr>
+    <tr><th>Password:</th><td>{% if typed %}typed during the setup: it will be saved in the database (never shown){% else %}the one already set in the database{% endif %}</td></tr>
+    <tr><th>AXL Version:</th><td>{{ cucm["cucm.axl_version"] }}</td></tr>
+    {%- set count = certificates["cucm.ca_pem"] %}
+    <tr><th>CUCM Certificate:</th><td>{% if count %}{{ count }} {{ plural("certificate", "certificates", count) }} pasted{% else %}the system's certificate authorities{% endif %}</td></tr>
+    <tr><th>Administration Groups:</th><td>{{ access["web.admin_groups"]|join(", ") or "none" }}</td></tr>
+    <tr><th>Administrator Accounts:</th><td>{{ access["web.admin_users"]|join(", ") or "none" }}</td></tr>
+  </table>
+</fieldset>
+{% include "_admin_list.html" %}
+<p>“Finish” saves everything in Cisco UMB's database, then Cisco UMB restarts to apply it: each administrator then logs in with their CUCM account. The other settings (System > CUCM Settings, Configuration Site Access) keep their values.</p>
+<fieldset class="buttonbar">
+  <a href="{{ base }}/setup/admins" class="cuesbutton">Back</a>
+  {{- "" }}<button type="submit" form="pageform" class="formbutton">Finish</button>
+  {{- quit() }}
+</fieldset>
+
+{%- elif step == "done" %}
+<fieldset>
+  <legend>Setup Complete</legend>
+  <p>The settings are saved in Cisco UMB's database.</p>
+  {%- if restarted %}
+  <p>Cisco UMB restarts to apply them. In a few seconds, <a href="{{ base }}/login">log in</a> {{ chosen() }}</p>
+  {%- else %}
+  <p>Cisco UMB cannot restart by itself here: restart the service (<b>systemctl restart cisco-umb</b>), then
+    <a href="{{ base }}/login">log in</a> {{ chosen() }}</p>
+  {%- endif %}
+  <p class="note">The setup code is no longer valid. To set Cisco UMB again: System > CUCM Settings, Configuration Site Access.</p>
+</fieldset>
+{%- endif %}
+{% endblock %}

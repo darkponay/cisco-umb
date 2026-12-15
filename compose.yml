@@ -1,0 +1,41 @@
+# Runs on its own, next to the Stalwart stack. It joins none of its networks:
+# Stalwart and Unity Connection are reached over the LAN.
+name: cuc-bridge
+
+services:
+  bridge:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # Your LAN's DNS servers (Active Directory's, say): at boot Docker can start before DHCP
+    # has written /etc/resolv.conf, which leaves a container without DNS. The addresses below
+    # are examples (documentation addresses): set yours and uncomment the line, or leave it
+    # out (Docker then copies the host's /etc/resolv.conf, with the risk above).
+    # dns: [192.0.2.53, 198.51.100.53]
+    mem_limit: 1g
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    # Same owner as ./data and ./secrets, so the secrets can stay mode 600.
+    user: "${BRIDGE_UID:-1000}:${BRIDGE_GID:-1000}"
+    env_file: .env
+    environment:
+      CUC_PASSWORD_FILE: /secrets/cuc_password
+      STALWART_API_KEY_FILE: /secrets/stalwart_api_key
+      HOOK_TOKEN_FILE: /secrets/hook_token
+      CUNI_SECRET_FILE: /secrets/cuni_secret
+    volumes:
+      - ./data:/data
+      - ./secrets:/secrets:ro
+    ports:
+      - "${LISTEN_ADDRESS:?set LISTEN_ADDRESS in .env}:8787:8787"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

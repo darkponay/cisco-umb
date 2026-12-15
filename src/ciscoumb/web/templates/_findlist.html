@@ -1,0 +1,57 @@
+{#- The parts of CUCM's Find and List pages, for every list (import with context): `listing` is a
+    web/findlist.py Listing. No script: "Rows per Page" belongs to the search row's form (findform),
+    sent by its "Go" button; the headers and the pages are links. -#}
+
+{#- The title row: what is listed, which rows of how many, and "Rows per Page". -#}
+{% macro title(name, listing) -%}
+<div class="tabletitle">
+  <span class="tt-title">{{ name }}</span>
+  <span class="tt-item">({% if listing.found and listing.first %}{{ listing.first }} - {{ listing.last }} of {{ listing.found }}{% else %}0{% endif %})</span>
+  <span class="tt-rows">
+    <label for="rows">Rows per Page</label>
+    <select id="rows" name="rows" form="findform">
+      {%- for n in listing.choices %}<option value="{{ n }}"{% if n == listing.rows %} selected{% endif %}>{{ n }}</option>{% endfor -%}
+    </select>
+    <button type="submit" form="findform">Go</button>
+  </span>
+</div>
+{%- endmacro %}
+
+{#- The search row: "Find X where [field] [operator] [text]", Find, Clear Filter. The sort is kept. -#}
+{% macro search(listing, label, fields, ops) -%}
+<form method="get" action="{{ base }}{{ listing.path }}" class="filterarea" id="findform">
+  <label for="field">{{ label }}</label>
+  <select id="field" name="field">
+    {% for key, name in fields.items() %}<option value="{{ key }}"{% if key == listing.field %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <select name="op" aria-label="Condition">
+    {% for key, name in ops.items() %}<option value="{{ key }}"{% if key == listing.op %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <input name="q" type="text" value="{{ listing.query }}" maxlength="64" aria-label="Search Text">
+  <input type="hidden" name="sort" value="{{ listing.sort }}">
+  <input type="hidden" name="dir" value="{{ listing.dir }}">
+  <button type="submit" class="cuesbutton">Find</button>
+  <a class="cuesbutton" href="{{ base }}{{ listing.clear_url() }}">Clear Filter</a>
+</form>
+{%- endmacro %}
+
+{#- A column header: a link that sorts by it (the sorted one the other way), CUCM's arrow on the
+    sorted one. -#}
+{% macro th(listing, key, text) -%}
+{%- if listing.sort == key -%}
+<th class="sorted" aria-sort="{{ "descending" if listing.dir == "desc" else "ascending" }}"><a href="{{ base }}{{ listing.sort_url(key) }}">{{ text }}</a><span class="sort-{{ listing.dir }}"></span></th>
+{%- else -%}
+<th><a href="{{ base }}{{ listing.sort_url(key) }}">{{ text }}</a></th>
+{%- endif -%}
+{%- endmacro %}
+
+{#- The pages, under the list (only when there are several). -#}
+{% macro pager(listing) -%}
+{%- if listing.pages > 1 %}
+<div class="pager">
+  {% if listing.page > 1 %}<a class="cuesbutton" href="{{ base }}{{ listing.page_url(1) }}">First Page</a><a class="cuesbutton" href="{{ base }}{{ listing.page_url(listing.page - 1) }}">Previous Page</a>{% endif %}
+  <span class="pager-text">Page {{ listing.page }} of {{ listing.pages }}</span>
+  {% if listing.page < listing.pages %}<a class="cuesbutton" href="{{ base }}{{ listing.page_url(listing.page + 1) }}">Next Page</a><a class="cuesbutton" href="{{ base }}{{ listing.page_url(listing.pages) }}">Last Page</a>{% endif %}
+</div>
+{%- endif %}
+{%- endmacro %}

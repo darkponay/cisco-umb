@@ -1,0 +1,46 @@
+{#- One setting's form field (web/fields.py), for the settings pages and the setup wizard: `f` the
+    Field, `text` its value as the form shows it (as_text). Never a password: those have fields of
+    their own, without a value. -#}
+{% macro input(f, text, form_id="pageform", autofocus=false) -%}
+{%- if f.kind == "choice" or f.kind == "bool" -%}
+<select id="{{ f.name }}" name="{{ f.name }}" form="{{ form_id }}"{% if autofocus %} autofocus{% endif %}>
+  {%- for value, name in f.choices %}
+  <option value="{{ value }}"{% if value == text %} selected{% endif %}>{{ name }}</option>
+  {%- endfor %}
+</select>
+{%- elif f.kind == "pem" -%}
+<textarea id="{{ f.name }}" name="{{ f.name }}" rows="8" cols="66" spellcheck="false" autocapitalize="none"
+          class="pem" form="{{ form_id }}">{{ text }}</textarea>
+{%- elif f.kind == "lines" or f.kind == "words" -%}
+<textarea id="{{ f.name }}" name="{{ f.name }}" rows="3" cols="{{ f.size }}" spellcheck="false" autocapitalize="none"
+          form="{{ form_id }}"{% if autofocus %} autofocus{% endif %}>{{ text }}</textarea>
+{%- else -%}
+<input id="{{ f.name }}" name="{{ f.name }}" type="text" value="{{ text }}" size="{{ f.size }}" maxlength="255"
+       {%- if f.kind == "int" %} inputmode="numeric"{% endif %}{% if f.required %} required{% endif %}
+       {%- if f.placeholder %} placeholder="{{ f.placeholder }}"{% endif %} autocapitalize="none" spellcheck="false"
+       autocomplete="off" form="{{ form_id }}"{% if autofocus %} autofocus{% endif %}>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro label(f) -%}
+<label for="{{ f.name }}">{{ f.label }}</label>{% if f.required %}<span class="ci-required" title="required"></span>{% endif %}
+{%- endmacro %}
+
+{#- A message under a field. -#}
+{% macro problem(text) -%}
+{%- if text %}<tr><td></td><td><ul class="problems"><li>{{ text }}</li></ul></td></tr>{% endif -%}
+{%- endmacro %}
+
+{#- A value as a sentence shows it: a choice by its name, a list on one line. -#}
+{% macro shown(f, text) -%}
+{%- if f.kind == "choice" or f.kind == "bool" -%}
+{%- for value, name in f.choices %}{% if value == text %}{{ name }}{% endif %}{% endfor -%}
+{%- elif f.kind == "pem" -%}
+{%- set count = text.count("-----BEGIN CERTIFICATE-----") -%}
+{{ "no certificate" if not count else plural("{n} certificate", "{n} certificates", count).format(n=count) }}
+{%- elif f.kind == "lines" or f.kind == "words" -%}
+{{ text.split("\n")|join(", ") if text else "(empty)" }}
+{%- else -%}
+{{ text if text else "(empty)" }}
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,40 @@
+{#- CUCM's page header: logo and title on the gradient (not links), "Skip to Content" and the
+    "Navigation" menu on the right, then the user, About and Logout. -#}
+<header class="cuesheader">
+  <div class="hdr-beg">
+    <div class="hdr-home">
+      <span class="hdr-logo" role="img" aria-label="Cisco"></span>
+      <div class="hdr-titles">
+        <div class="hdr-title" role="heading" aria-level="1">Cisco Unified Messaging Bridge</div>
+        <div class="hdr-subtitle">For Cisco Unified Communications Solutions</div>
+      </div>
+    </div>
+  </div>
+  <div class="hdr-mid"></div>
+  <div class="hdr-end">
+    <div class="hdr-nav">
+      <a class="hdr-link hdr-skip" href="#navskip">Skip to Content</a>
+      <form method="get" action="{{ base }}/go" class="hdr-jump">
+        <label for="appNav">Navigation</label>
+        <select id="appNav" name="to">
+          <option value="home" selected>Cisco Unified Messaging Bridge</option>
+          <option value="ccmadmin">Cisco Unified CM Administration</option>
+        </select>
+        <button type="submit">Go</button>
+      </form>
+    </div>
+    <div class="hdr-user">
+      {%- if session %}
+      {#- As CUCM's: the user, then About, then Logout. -#}
+      <b>{{ session.display_name }}</b>
+      <span class="hdr-sep">|</span>
+      <a class="hdr-link" href="{{ base }}/about">About</a>
+      <span class="hdr-sep">|</span>
+      <form method="post" action="{{ base }}/logout" class="inline" id="logoutForm">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button type="submit" class="hdr-link">Logout</button>
+      </form>
+      {%- endif %}
+    </div>
+  </div>
+</header>

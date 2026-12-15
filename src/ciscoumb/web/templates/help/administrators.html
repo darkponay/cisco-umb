@@ -1,0 +1,48 @@
+<h2>Administrators</h2>
+<p>System > Administrators lists who may log in to Cisco UMB Administration, as Cisco UMB last read it from
+CUCM. The page is read-only: CUCM's access control groups decide, and Cisco UMB keeps no list of its own.
+Every administrator manages every Unified Messaging service and account, and every setting.</p>
+
+<h3>Who is an administrator</h3>
+<p>Every <code>web.admin_refresh_seconds</code> (Administrator Refresh, 60 seconds by default), Cisco UMB reads
+with its own AXL account:</p>
+<ul>
+  <li>the members of the CUCM access control groups in Administration Groups ("Standard CCM Super Users" by
+    default): application users and active end users;</li>
+  <li>the CUCM accounts listed in Administrator Accounts, whatever their groups.</li>
+</ul>
+<p>Both are set on <a href="{{ help_url }}/site-access">Configuration Site Access</a>. To add or remove an
+administrator, change their groups in Cisco Unified CM Administration (User Management > User Settings
+> Access Control Group): someone removed from the group loses access at their next click after the next
+read. If the list cannot be read for 15 minutes, nobody can log in, and open sessions are told that the
+rights cannot be checked until CUCM answers again.</p>
+
+<h3>The list</h3>
+<dl>
+  <dt>User ID</dt>
+  <dd>The account's CUCM user ID. Cisco UMB's own CUCM account is pointed out when it is also an
+    administrator.</dd>
+  <dt>Name</dt>
+  <dd>An end user's display name in CUCM.</dd>
+  <dt>Account Type</dt>
+  <dd>Application User or End User.</dd>
+  <dt>Administrator Through</dt>
+  <dd>The groups that make the account an administrator, and web.admin_users when it is named in
+    Administrator Accounts.</dd>
+  <dt>Password Checked By</dt>
+  <dd>How its password is checked at login: by AXL for an application user, by User Data Services (UDS) for
+    an end user.</dd>
+</dl>
+<p>The Status box says how many administrators there are and when the list was read, or warns that it has
+not been read yet. "No administrator: nobody can log in" means that no active CUCM account is in these groups
+or among these accounts.</p>
+
+<h3>Where This List Comes From</h3>
+<p>Shows the groups and the accounts set on Configuration Site Access, and how often the list is read
+again.</p>
+
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="{{ help_url }}/site-access">Configuration Site Access</a></li>
+  <li><a href="{{ help_url }}/login">Login and Sessions</a></li>
+</ul>
